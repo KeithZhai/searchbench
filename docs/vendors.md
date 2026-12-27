@@ -115,3 +115,8 @@ that vendors are compared at what an agent would actually pay.
 - Errors: as for the other vendors, 408, 429, 5xx and timeouts are retried;
   other 4xx (400 invalid input, 401 bad key) are not. A 200 without a
   `results` list is recorded as an error, not as zero results.
+- Smoke run 2026-12-27 (5 tasks, TinyFish only, 0 errors): every call returned
+  10 results, cut to 5. Snippets were 41 to 198 characters, so like Firecrawl
+  the judge gets short text to quote, well under the 2,000-character cut.
+  Latency was 1.2 to 1.8 seconds. The top result for the PostgreSQL port task
+  was the postgresql.org connections page with "5432 by default" in its snippet.
