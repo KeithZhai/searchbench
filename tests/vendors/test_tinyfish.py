@@ -17,7 +17,7 @@ PAYLOAD = {
             "snippet": "The TCP port the server   listens on; 5432 by default.",
         },
         {"position": 2, "url": "https://b.example", "title": "B", "snippet": "z" * 50},
-        {"position": 3, "url": "https://c.example", "title": None, "snippet": None},
+        {"position": 3, "url": "https://c.example", "title": "", "snippet": None},
     ],
     "total_results": 3,
     "page": 0,
@@ -56,13 +56,23 @@ async def test_search_keeps_at_most_k_results() -> None:
 
 
 @respx.mock
-async def test_missing_results_list_means_no_results() -> None:
-    respx.get(SEARCH_URL).mock(return_value=httpx.Response(200, json={"query": "q"}))
+async def test_empty_results_list_means_no_results() -> None:
+    respx.get(SEARCH_URL).mock(return_value=httpx.Response(200, json={"results": []}))
 
     async with httpx.AsyncClient() as client:
         response = await TinyFishVendor(client, "k", max_chars=100).search("q", k=5)
 
     assert response.results == []
+
+
+@pytest.mark.parametrize("payload", [{"query": "q"}, {"results": None}])
+@respx.mock
+async def test_missing_or_null_results_list_raises(payload: dict[str, object]) -> None:
+    respx.get(SEARCH_URL).mock(return_value=httpx.Response(200, json=payload))
+
+    async with httpx.AsyncClient() as client:
+        with pytest.raises(ValidationError):
+            await TinyFishVendor(client, "k", max_chars=100).search("q", k=5)
 
 
 @pytest.mark.parametrize("status", [400, 401, 408, 429, 500])

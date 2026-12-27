@@ -107,9 +107,11 @@ that vendors are compared at what an agent would actually pay.
   `location` or `language` (US / English), web results, no `fetch`.
 - Mode choice: the default returns a `snippet` per result, which is content, so
   no page fetch is requested. The API has no result-count parameter; one call
-  returns up to 10 results and the adapter keeps the first k.
+  returns up to 10 results and the adapter keeps the first k. This is the one
+  request parameter that differs from the other vendors.
 - Cost: 0.005 USD per call, the per-search list price on tinyfish.ai/pricing
   (read 2026-12-27). Plan details are on that page.
 - Not in the default `config.toml`: uncomment `[vendors.tinyfish]` to include it.
-- Errors: 429 and 5xx are retried by the runner like the other vendors; 400 and
-  401 are not.
+- Errors: as for the other vendors, 408, 429, 5xx and timeouts are retried;
+  other 4xx (400 invalid input, 401 bad key) are not. A 200 without a
+  `results` list is recorded as an error, not as zero results.

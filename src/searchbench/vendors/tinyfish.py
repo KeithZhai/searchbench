@@ -13,12 +13,12 @@ COST_PER_SEARCH_USD = 0.005
 
 class _TinyFishResult(BaseModel):
     url: str
-    title: str | None = None
+    title: str
     snippet: str | None = None
 
 
 class _TinyFishResponse(BaseModel):
-    results: list[_TinyFishResult] = []
+    results: list[_TinyFishResult]
 
 
 class TinyFishVendor:
@@ -44,7 +44,7 @@ class TinyFishVendor:
         results = [
             Result(
                 url=r.url,
-                title=r.title or "",
+                title=r.title,
                 content=normalize_content(r.snippet or "", self._max_chars),
             )
             for r in parsed.results[:k]
